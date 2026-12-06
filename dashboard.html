@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard Intensitas Cahaya</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Dashboard Intensitas Cahaya (BH1750)</h1>
+  <div class="ctrl">
+    <select id="uji"></select>
+    <button id="btnAdd" class="sec admin-only" hidden title="Tambah pengujian">+ Tambah</button>
+    <button id="btnRen" class="sec admin-only" hidden title="Ubah nama pengujian">Ubah nama</button>
+    <button id="btnDel" class="sec danger admin-only" hidden title="Hapus pengujian">Hapus</button>
+    <button id="btnLogin" class="sec">Login admin</button>
+    <button id="btnLogout" class="sec" hidden>Keluar</button>
+  </div>
+</header>
+
+<main>
+  <div class="statusbar">
+    <span id="stNet" class="badge off">Internet: memeriksa...</span>
+    <span id="stFb" class="badge off">Firebase: memeriksa...</span>
+    <span id="stEsp" class="badge off">ESP32: memeriksa...</span>
+  </div>
+  <div id="idInfo"></div>
+  <div class="stats">
+    <div class="card big"><div class="label">Cahaya terkini</div><div class="value" id="now">--</div><div class="sub" id="nowTime">-</div></div>
+    <div class="card"><div class="label">Rata-rata</div><div class="value" id="avg">--</div><div class="sub">lux</div></div>
+    <div class="card"><div class="label">Tertinggi</div><div class="value" id="max">--</div><div class="sub">lux</div></div>
+    <div class="card"><div class="label">Terendah</div><div class="value" id="min">--</div><div class="sub">lux</div></div>
+  </div>
+
+  <div class="card">
+    <div class="bar"><h2>Grafik (200 data terakhir)</h2><button id="btnJpg">Export JPG</button></div>
+    <div class="chartbox"><canvas id="chart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="bar">
+      <h2>Riwayat</h2>
+      <button id="btnCsv">Export CSV</button>
+    </div>
+    <div id="err"></div>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Waktu (WIB)</th><th>Intensitas (lux)</th><th>Keterangan</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlgLogin">
+  <h3>Login admin</h3>
+  <label>Username</label>
+  <input id="inEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <label>Password</label>
+  <input id="inPass" type="password" autocomplete="current-password">
+  <label class="check">
+    <input type="checkbox" id="cbLihat"> Tampilkan password
+  </label>
+  <div id="loginErr"></div>
+  <div class="row">
+    <button type="button" class="sec" id="btnBatal">Batal</button>
+    <button type="button" id="btnMasuk">Masuk</button>
+  </div>
+</dialog>
+
+<!-- Dibuat otomatis dari .env oleh: node build-config.js -->
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

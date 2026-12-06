@@ -1,0 +1,19 @@
+# ---- Rahasia: dibuat dari .env, JANGAN di-commit ----
+.env
+.env.*
+!.env.example
+config.js
+
+# ---- Dependensi / hasil build ----
+node_modules/
+dist/
+
+# ---- Log ----
+*.log
+npm-debug.log*
+
+# ---- Editor & OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
