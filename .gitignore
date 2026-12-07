@@ -1,12 +1,12 @@
-# ---- Rahasia: dibuat dari .env, JANGAN di-commit ----
+# ---- Rahasia: dibuat dari .env / Environment Variables, JANGAN di-commit ----
 .env
 .env.*
-!.env.example
 config.js
 
 # ---- Dependensi / hasil build ----
 node_modules/
 dist/
+public/
 
 # ---- Log ----
 *.log

@@ -1,16 +1,38 @@
-// Membangkitkan config.js dari .env
-// Pakai:  node build-config.js
+// Membangkitkan config.js dari environment variable / .env
 //
-// Hasilnya config.js yang berisi window.CONFIG dan dipakai oleh script.js.
-// config.js TIDAK di-commit (lihat .gitignore), .env juga tidak.
+// Lokal:
+//   node build-config.js
+//   → membuat config.js di folder ini (dipakai index.html saat dibuka lokal)
+//
+// Untuk Vercel / build:
+//   node build-config.js --out public
+//   → membuat folder public/ berisi index.html, style.css, script.js, dan config.js
+//
+// Sumber nilai (prioritas):
+//   1. Environment variable proses (mis. dari dashboard Vercel)
+//   2. File .env di folder ini
+//
+// config.js TIDAK di-commit (lihat .gitignore).
 
 const fs = require("fs");
 const path = require("path");
 
 const root = __dirname;
-const envPath = path.join(root, ".env");
-const outPath = path.join(root, "config.js");
 
+// ---------- Argumen --out <folder> ----------
+const args = process.argv.slice(2);
+let outDir = root;
+const iOut = args.findIndex(a => a === "--out" || a === "-o");
+if (iOut >= 0) {
+  const nilai = args[iOut + 1];
+  if (!nilai) {
+    console.error("Argumen --out butuh nama folder, contoh: node build-config.js --out public");
+    process.exit(1);
+  }
+  outDir = path.resolve(root, nilai);
+}
+
+// ---------- Baca .env ----------
 function bacaEnv(teks) {
   const hasil = {};
   for (const barisAsli of teks.split(/\r?\n/)) {
@@ -35,24 +57,29 @@ function bacaEnv(teks) {
   return hasil;
 }
 
-function angka(nilai, bawaan) {
-  const n = Number(nilai);
-  return Number.isFinite(n) && n > 0 ? n : bawaan;
+const KUNCI = ["FIREBASE_API_KEY", "FIREBASE_DB_URL", "ADMIN_DOMAIN", "REFRESH_MS", "ONLINE_BATAS"];
+
+const env = {};
+const envPath = path.join(root, ".env");
+if (fs.existsSync(envPath)) {
+  Object.assign(env, bacaEnv(fs.readFileSync(envPath, "utf8")));
 }
 
-if (!fs.existsSync(envPath)) {
-  console.error("File .env tidak ditemukan.");
-  console.error("Salin dulu:  copy .env.example .env");
+// Environment variable proses menimpa isi .env (ini yang dipakai di Vercel)
+for (const kunci of KUNCI) {
+  if (process.env[kunci]) env[kunci] = process.env[kunci];
+}
+
+if (!fs.existsSync(envPath) && !process.env.FIREBASE_API_KEY && !process.env.FIREBASE_DB_URL) {
+  console.error("Tidak ada sumber konfigurasi.");
+  console.error("Lokal  : salin .env.example menjadi .env lalu isi nilainya.");
+  console.error("Vercel : isi Environment Variables di dashboard project.");
   process.exit(1);
 }
 
-const env = bacaEnv(fs.readFileSync(envPath, "utf8"));
-
-const wajib = ["FIREBASE_API_KEY", "FIREBASE_DB_URL"];
-const kurang = wajib.filter(k => !env[k]);
-if (kurang.length) {
-  console.warn("PERINGATAN: nilai berikut masih kosong di .env: " + kurang.join(", "));
-  console.warn("Dashboard akan menampilkan pesan error sampai nilainya diisi.");
+function angka(nilai, bawaan) {
+  const n = Number(nilai);
+  return Number.isFinite(n) && n > 0 ? n : bawaan;
 }
 
 const config = {
@@ -63,14 +90,41 @@ const config = {
   ONLINE_BATAS: angka(env.ONLINE_BATAS, 120),
 };
 
+if (!config.API_KEY || !config.DB) {
+  const kosong = [];
+  if (!config.API_KEY) kosong.push("FIREBASE_API_KEY");
+  if (!config.DB) kosong.push("FIREBASE_DB_URL");
+  console.warn("PERINGATAN: nilai berikut masih kosong: " + kosong.join(", "));
+  console.warn("Dashboard akan menampilkan pesan error sampai nilainya diisi.");
+}
+
 const isi =
-  "// File ini dibuat otomatis oleh build-config.js dari .env.\n" +
-  "// JANGAN diedit manual dan JANGAN di-commit. Ubah nilainya di .env, lalu jalankan ulang:\n" +
-  "//   node build-config.js\n" +
+  "// File ini dibuat otomatis oleh build-config.js.\n" +
+  "// JANGAN diedit manual dan JANGAN di-commit. Ubah nilainya di .env / Environment Variables,\n" +
+  "// lalu jalankan ulang:  node build-config.js\n" +
   "window.CONFIG = " + JSON.stringify(config, null, 2) + ";\n";
 
-fs.writeFileSync(outPath, isi, "utf8");
+// ---------- Tulis hasil ----------
+fs.mkdirSync(outDir, { recursive: true });
 
-console.log("config.js dibuat.");
+if (outDir !== root) {
+  // Mode build: salin juga file statis ke folder keluaran
+  for (const nama of ["index.html", "style.css", "script.js"]) {
+    const sumber = path.join(root, nama);
+    if (!fs.existsSync(sumber)) {
+      console.error("File tidak ditemukan: " + nama);
+      process.exit(1);
+    }
+    fs.copyFileSync(sumber, path.join(outDir, nama));
+  }
+}
+
+fs.writeFileSync(path.join(outDir, "config.js"), isi, "utf8");
+
+const relatif = path.relative(root, outDir) || ".";
+console.log("config.js dibuat di: " + relatif);
 console.log("  API key  : " + (config.API_KEY ? "terisi (" + config.API_KEY.length + " karakter)" : "KOSONG"));
 console.log("  Database : " + (config.DB || "KOSONG"));
+if (outDir !== root) {
+  console.log("  File statis disalin ke: " + relatif + "/");
+}

@@ -1,0 +1,7 @@
+.env
+.env.*
+.git
+.vscode
+.idea
+node_modules
+public
