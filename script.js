@@ -21,7 +21,7 @@ const fmtWaktu = t => new Date(t * 1000).toLocaleString("id-ID", { timeZone: "As
 function keterangan(lux) {
   if (lux < 50)   return "Gelap";
   if (lux < 200)  return "Redup";
-  if (lux < 500)  return "Terang (dalam ruangan)";
+  if (lux < 500)  return "Terang";
   if (lux < 2000) return "Sangat terang";
   return "Cahaya matahari / sangat tinggi";
 }
