@@ -1,18 +1,12 @@
-# ---- Rahasia: dibuat dari .env / Environment Variables, JANGAN di-commit ----
+# Rahasia (kalau nanti memakai .env lagi)
 .env
 .env.*
-config.js
 
-# ---- Dependensi / hasil build ----
+# Dependensi & log
 node_modules/
-dist/
-public/
-
-# ---- Log ----
 *.log
-npm-debug.log*
 
-# ---- Editor & OS ----
+# Editor & OS
 .vscode/
 .idea/
 .DS_Store

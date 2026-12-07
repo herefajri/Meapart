@@ -1,50 +1,56 @@
-# Dashboard Intensitas Cahaya (BH1750)
+# Meapart — Dashboard Intensitas Cahaya (BH1750)
 
-Dashboard web untuk memantau intensitas cahaya dari sensor BH1750 yang dikirim ESP32 ke Firebase Realtime Database.
+Dashboard web statis untuk memantau intensitas cahaya dari sensor BH1750 yang dikirim ESP32 ke Firebase Realtime Database.
 
-## Isi folder
+Seluruh aplikasi ada di **satu file**: `index.html` (HTML + CSS + JavaScript inline).
+
+## Isi repo
 
 | File | Fungsi |
 |---|---|
-| `index.html` | Struktur halaman |
-| `style.css` | Tampilan |
-| `script.js` | Logika: baca database, grafik, login admin, export CSV/JPG |
-| `build-config.js` | Membuat `config.js` dari `.env` (lokal) atau Environment Variables (Vercel) |
-| `vercel.json` | Pengaturan build & deploy di Vercel |
+| `index.html` | Aplikasi lengkap |
+| `vercel.json` | Pengaturan URL di Vercel (opsional) |
 
-File `config.js` **dibuat otomatis** dan tidak disimpan di repo, karena berisi API key.
+## Menjalankan
 
-## Menjalankan di lokal
+Buka `index.html` langsung di browser, atau lewat Live Server / server statis apa pun.
 
-1. Buat file `.env` di folder ini, lalu isi nilainya:
-   ```
-   FIREBASE_API_KEY=...
-   FIREBASE_DB_URL=https://...firebasedatabase.app
-   ```
-   (Variabel lain opsional; lihat daftar di bagian Vercel.)
-2. Buat `config.js`:
-   ```powershell
-   node build-config.js
-   ```
-3. Buka `index.html` di browser (bisa langsung dari file, atau lewat server lokal).
+## Konfigurasi
 
-Kalau nilai di `.env` berubah, jalankan ulang `node build-config.js`.
+Ada di bagian atas blok `<script>` dalam `index.html`:
+
+```js
+const API_KEY = "....";                       // Firebase Web API Key
+const DB = "https://....firebasedatabase.app"; // Realtime Database URL
+const ADMIN_DOMAIN = "@admin.local";           // akhiran email login admin
+const REFRESH_MS = 10000;                      // interval refresh tampilan
+const ONLINE_BATAS = 120;                      // detik sebelum ESP32 dianggap offline
+```
 
 ## Deploy ke Vercel
 
 1. Push ke GitHub.
-2. Vercel → **Add New** → **Project** → import repo ini.
-3. Framework Preset: **Other**. Build Command dan Output Directory otomatis dibaca dari `vercel.json`.
-4. Tambahkan **Environment Variables** (Production, Preview, Development):
-   - `FIREBASE_API_KEY` (wajib)
-   - `FIREBASE_DB_URL` (wajib)
-   - `ADMIN_DOMAIN` (opsional, default `@admin.local`)
-   - `REFRESH_MS` (opsional, default `10000`)
-   - `ONLINE_BATAS` (opsional, default `120`)
-5. **Deploy**. Setiap `git push` ke `main` akan otomatis deploy ulang.
+2. Vercel → **Add New** → **Project** → import repo.
+3. Framework Preset: **Other**, tanpa Build Command, Output Directory biarkan default.
+4. **Deploy**.
 
-Kalau Environment Variable diubah, jalankan **Redeploy** — nilainya hanya dibaca saat build.
+Setiap `git push` ke `main` otomatis deploy ulang.
+
+## Keterangan intensitas
+
+| Lux | Keterangan |
+|---:|---|
+| < 10 | Sangat gelap |
+| 10 – 49 | Gelap |
+| 50 – 99 | Agak gelap |
+| 100 – 199 | Redup |
+| 200 – 349 | Sedang |
+| 350 – 499 | Agak terang |
+| 500 – 999 | Terang |
+| ≥ 1000 | Sangat terang |
+
+Skalanya bisa diubah pada konstanta `SKALA_LUX` di `index.html`.
 
 ## Keamanan
 
-API key Firebase Web memang terlihat oleh pengunjung (memang begitu desainnya). Pengamanan sebenarnya ada di **Firebase Realtime Database Rules** dan Firebase Authentication, bukan di API key.
+API key Firebase Web memang terlihat oleh pengunjung. Pengamanan sebenarnya ada di **Realtime Database Rules** dan Firebase Authentication.
