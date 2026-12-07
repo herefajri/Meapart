@@ -18,12 +18,22 @@ const namaUji = () => document.getElementById("uji").value;
 
 const fmtWaktu = t => new Date(t * 1000).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
 
+// Skala keterangan: dari "Sangat gelap" sampai "Sangat terang".
+// Ubah angka `batas` saja kalau mau menyesuaikan ambang (satuan lux, batas atas).
+const SKALA_LUX = [
+  { batas: 10,   label: "Sangat gelap" },
+  { batas: 50,   label: "Gelap" },
+  { batas: 100,  label: "Agak gelap" },
+  { batas: 200,  label: "Redup" },
+  { batas: 350,  label: "Sedang" },
+  { batas: 500,  label: "Agak terang" },
+  { batas: 1000, label: "Terang" },
+  { batas: 2000, label: "Sangat terang" },
+];
+
 function keterangan(lux) {
-  if (lux < 50)   return "Gelap";
-  if (lux < 200)  return "Redup";
-  if (lux < 500)  return "Terang";
-  if (lux < 2000) return "Sangat terang";
-  return "Cahaya matahari / sangat tinggi";
+  const skala = SKALA_LUX.find(s => lux < s.batas);
+  return skala ? skala.label : "Sangat terang";   // di atas 2000 lux tetap "Sangat terang"
 }
 
 const chart = new Chart(document.getElementById("chart"), {
